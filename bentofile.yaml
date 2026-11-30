@@ -1,0 +1,26 @@
+service: "src.serving.bentoml_service:AirQualityService"
+labels:
+  owner: student3
+  project: air-quality-pm25
+include:
+  - "src/serving/bentoml_service.py"
+  - "src/serving/feature_provider.py"
+  - "src/serving/schemas.py"
+  - "src/features/preprocessing.py"
+  - "feature_store/feature_repo/*.py"
+  - "feature_store/feature_repo/feature_store.yaml"
+exclude:
+  - "data/raw/**"
+  - ".dvc/config.local"
+  - ".env"
+python:
+  packages:
+    - mlflow
+    - scikit-learn
+    - feast
+    - pandas
+    - numpy
+    - pydantic
+    - skops
+    - duckdb
+    - ibis-framework
