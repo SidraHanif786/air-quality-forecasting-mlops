@@ -26,3 +26,4 @@ __pycache__/
 /feature_store/feature_repo/data/
 artifacts/
 .venv-bento/
+reports/monitoring/*.jsonl
