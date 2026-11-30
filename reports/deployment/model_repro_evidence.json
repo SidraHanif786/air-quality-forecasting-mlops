@@ -1,0 +1,52 @@
+{
+  "model_uri": "models:/air-quality-pm25-aotizhongxin/1",
+  "staged_path": "/home/sid/mlops/air-quality-forecasting-mlops/artifacts/staged_model",
+  "model_architecture": "RandomForestRegressor(n_estimators=150, max_depth=12, min_samples_leaf=3)",
+  "feature_count": 19,
+  "verified_baseline_metrics": {
+    "val_mae": 9.541573,
+    "test_mae": 10.278413,
+    "test_rmse": 18.737643
+  },
+  "candidate_metadata": {
+    "model_name": "air-quality-pm25-aotizhongxin",
+    "model_version": "1",
+    "registered_model_uri": "models:/air-quality-pm25-aotizhongxin/1",
+    "source_model_uri": "models:/m-6b15549cc70d409c92ea7850b7577a71",
+    "source_training_run_id": "8bb90ba8cf9c489986f5bd49813fd8fd",
+    "test_evaluation_run_id": "edbe53c2a1b647489feb7d5843a00dc7",
+    "training_git_commit": "7725c299b0cc2cb621967617d4126997f69eafd6",
+    "dataset_dvc_md5": "72a306d7a095e718c2b46ab482d5a1ac",
+    "feature_source_dvc_md5": "1904355bbc9682150d269d9060c6118a",
+    "feature_service": "pm25_forecasting_v1",
+    "feature_columns": [
+      "PM2.5",
+      "TEMP",
+      "PRES",
+      "DEWP",
+      "RAIN",
+      "WSPM",
+      "pm25_lag_1h",
+      "pm25_lag_3h",
+      "pm25_lag_6h",
+      "pm25_lag_24h",
+      "pm25_mean_3h",
+      "pm25_mean_6h",
+      "pm25_mean_24h",
+      "hour_sin",
+      "hour_cos",
+      "weekday_sin",
+      "weekday_cos",
+      "month_sin",
+      "month_cos"
+    ],
+    "prediction_check_passed": true,
+    "approval_status": "pending_review",
+    "deployment_approved": false
+  },
+  "max_abs_diff": 7.105427357601002e-15,
+  "status": "MATCHED",
+  "approval_status": "pending_review",
+  "deployment_approved": false,
+  "dependency_count": 236
+}
