@@ -1,0 +1,35 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    MLFLOW_MODEL_URI=/app/artifacts/staged_model \
+    FEAST_REPO_PATH=/app/feature_store/feature_repo \
+    PREDICTION_LOG_PATH=/tmp/monitoring/prediction_logs.jsonl
+
+WORKDIR /app
+
+RUN adduser --disabled-password --gecos "" appuser
+
+COPY requirements.txt .
+RUN grep -vi '^gunicorn==' requirements.txt > /tmp/req.txt && \
+    pip install --no-cache-dir -r /tmp/req.txt "gunicorn<27" flask prometheus-client
+COPY src/ ./src/
+COPY feature_store/ ./feature_store/
+COPY artifacts/staged_model/ ./artifacts/staged_model/
+COPY reports/models/registry_candidate.json ./reports/models/registry_candidate.json
+COPY docker/entrypoint.sh /app/entrypoint.sh
+
+RUN rm -rf /app/feature_store/feature_repo/data && \
+    mkdir -p /app/feature_store/feature_repo/data /app/reports/monitoring /tmp/monitoring && \
+    chmod +x /app/entrypoint.sh && \
+    chown -R appuser:appuser /app /tmp/monitoring
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')" || exit 1
+
+ENTRYPOINT ["/app/entrypoint.sh"]

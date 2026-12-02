@@ -1,0 +1,12 @@
+.git
+.venv
+.venv-bento
+__pycache__
+*.pyc
+.env
+.dvc/config.local
+data/raw
+mlruns
+tests
+*.htmlfeature_store/feature_repo/data/
+feature_store/feature_repo/data/
