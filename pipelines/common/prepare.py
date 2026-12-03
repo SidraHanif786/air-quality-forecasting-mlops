@@ -128,6 +128,7 @@ def prepare_data() -> dict:
         "source_git_commit": context["application_git_commit"],
         "raw_path": raw_path.relative_to(PROJECT_ROOT).as_posix(),
         "raw_dvc_md5": actual_md5,
+        "feature_dvc_md5": context["feature_dvc_md5"],
         "station": data_config["station"],
         "forecast_horizon_hours": 1,
         "feature_columns": FEATURE_COLUMNS,

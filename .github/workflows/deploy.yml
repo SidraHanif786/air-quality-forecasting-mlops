@@ -5,8 +5,8 @@ name: Phase 8 - Reviewed AWS deployment handoff
 on:
   workflow_dispatch:
     inputs:
-      evaluation_manifest:
-        description: 'Run-scoped reports/automation/runs/.../evaluation_manifest.json'
+      gate_run_id:
+        description: 'The real 32-character hosted MLflow validation-gate run ID'
         required: true
         type: string
       registered_model_uri:
@@ -37,7 +37,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      EVALUATION_MANIFEST: ${{ inputs.evaluation_manifest }}
+      GATE_RUN_ID: ${{ inputs.gate_run_id }}
       REGISTERED_MODEL_URI: ${{ inputs.registered_model_uri }}
       IMAGE_DIGEST: ${{ inputs.image_digest }}
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
@@ -63,19 +63,21 @@ jobs:
           test -n "$AWS_REGION" && test -n "$ECR_REPOSITORY" && test -n "$EC2_INSTANCE_ID"
           [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Invalid digest'; exit 1; }
           [[ "$REGISTERED_MODEL_URI" =~ ^models:/[^/]+/[1-9][0-9]*$ ]] || { echo 'Model version URI is not pinned'; exit 1; }
-          [[ "$EVALUATION_MANIFEST" =~ ^reports/automation/runs/[^/]+/evaluation_manifest\.json$ ]] || { echo 'Bad manifest path'; exit 1; }
+          [[ "$GATE_RUN_ID" =~ ^[a-f0-9]{32}$ ]] || { echo 'Invalid MLflow validation-gate run ID'; exit 1; }
       - name: Install pinned model validation dependencies
         run: |
           python -m pip install -r requirements.txt
           python -m pip check
-      - name: Verify hosted MLflow gate, exact registered model, and reviewer
+      - name: Download authenticated hosted MLflow artifact and verify model/lineage
+        id: verified
         shell: bash
         run: |
           set -euo pipefail
           python -m pipelines.common.release \
-            --evaluation-manifest "$EVALUATION_MANIFEST" \
+            --gate-run-id "$GATE_RUN_ID" \
             --registered-model-uri "$REGISTERED_MODEL_URI" \
-            --image-digest "$IMAGE_DIGEST"
+            --image-digest "$IMAGE_DIGEST" \
+            --github-output "$GITHUB_OUTPUT"
       - name: Get temporary AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502
         with:
@@ -91,6 +93,8 @@ jobs:
           test "$FOUND_DIGEST" = "$IMAGE_DIGEST" || { echo 'Reviewed image digest not in ECR'; exit 1; }
           echo 'Pinned image digest exists in ECR.'
       - name: Deploy and health-check through Student 3 adapter (required)
+        env:
+          EVALUATION_MANIFEST: ${{ steps.verified.outputs.evaluation_manifest }}
         shell: bash
         run: |
           set -euo pipefail

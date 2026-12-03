@@ -36,7 +36,8 @@ jobs:
       - name: Run tests
         run: python -m pytest tests -q
       
-      # Temporary exception for diskcache; security approval required
+      # Scoped diskcache==5.6.3 exception. Risk and expiry documented in
+      # docs/automation/SECURITY_EXCEPTION.md; reviewer approval still required.
       - name: Audit dependency vulnerabilities
         run: python -m pip_audit -r requirements.txt --ignore-vuln PYSEC-2026-2447
 

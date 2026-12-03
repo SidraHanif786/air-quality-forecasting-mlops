@@ -52,6 +52,8 @@ def check_remote_runs(training, preparation, client):
             raise ValueError("Remote run belongs to another pipeline_run_id")
         if tags["dataset_dvc_md5"] != preparation["raw_dvc_md5"]:
             raise ValueError("MLflow raw dataset version mismatch")
+        if tags["feature_source_dvc_md5"] != preparation["feature_dvc_md5"]:
+            raise ValueError("MLflow feature data version mismatch")
         if tags["preparation_git_commit"] != preparation["source_git_commit"]:
             raise ValueError("MLflow preparation commit mismatch")
         if tags["feature_service"] != "pm25_forecasting_v1":
@@ -152,6 +154,7 @@ def evaluate(training_file: str) -> dict:
         "pipeline_run_id": training["pipeline_run_id"],
         "basis": "validation_only_no_final_test_rescoring",
         "data_revision": preparation["raw_dvc_md5"],
+        "feature_revision": preparation["feature_dvc_md5"],
         "feature_service": "pm25_forecasting_v1",
         "mlflow_verified": True,
         "feast_direct_equivalence_verified": feast_verified,

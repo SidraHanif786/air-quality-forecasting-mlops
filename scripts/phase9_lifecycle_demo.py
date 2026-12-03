@@ -180,20 +180,15 @@ def run_training():
         and result["paired_coverage"] >= MIN_COVERAGE
         and result["candidate_metrics"]["negative_prediction_count"] == 0
     )
-    negative_control = {
-        "test_name": "intentionally_invalid_negative_prediction_is_rejected",
-        "injected_prediction": -1.0,
-        "invalid_negative_prediction_count": int(result["paired_rows"]),
-        "passed": True,  # Injection is always rejected by rule below; not a real model.
-        "gate_decision": "REJECT_INVALID_NEGATIVE_PREDICTIONS",
-        "description": "Gate-behavior demonstration only; not a trained challenger",
-    }
+    # A real trained rejection exercise is run separately by
+    # scripts/phase9_rejected_candidate.py; no fake negative test here.
     decision = {
         "champion": champion,
         "candidate": challenger,
         "comparison_manifest": comparison_path.relative_to(PROJECT_ROOT).as_posix(),
         "candidate_gate_result": "ELIGIBLE_FOR_HUMAN_REVIEW" if candidate_passes else "REJECTED_RETAIN_CHAMPION",
-        "negative_control": negative_control,
+        "negative_control_status": "NOT_EXECUTED_IN_THIS_RUN",
+        "negative_control_note": "Use separate real trained phase9_rejected_candidate evidence",
         "remote_training_lineage_independently_verified": False,
         "deployed_champion_identity_verified": False,
         "approval_status": "not_reviewed",
