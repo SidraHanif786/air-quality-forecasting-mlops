@@ -45,6 +45,39 @@ def _same_tags(tags, expected, label):
             raise PermissionError(f"{label}: missing or mismatched {name}")
 
 
+def _verify_registered_model_source(client, registered, name, version, candidate_uri, candidate_run):
+    """Bind actual MLflow ModelVersion + LoggedModel identity to the gated run.
+
+    String tags alone can be copied onto a different registered model. Fail
+    closed when real source metadata is missing or inconsistent. No writes.
+    """
+    if not isinstance(candidate_uri, str) or not re.fullmatch(r"models:/m-[A-Za-z0-9][A-Za-z0-9-]*", candidate_uri):
+        raise PermissionError("Candidate must identify an MLflow 3 logged model")
+    logged_id = candidate_uri.split("/", 1)[1]
+
+    if getattr(registered, "name", None) != name or str(getattr(registered, "version", "")) != version:
+        raise PermissionError("Registered model actual name/version mismatch")
+    if getattr(registered, "source", None) != candidate_uri:
+        raise PermissionError("Registered model actual source mismatch")
+
+    # MLflow model-version model_id/run_id may be optional in older backends;
+    # if supplied, they must corroborate the source rather than contradict it.
+    registry_model_id = getattr(registered, "model_id", None)
+    if registry_model_id and registry_model_id != logged_id:
+        raise PermissionError("Registered model model_id mismatch")
+    registered_run_id = getattr(registered, "run_id", None)
+    if registered_run_id and registered_run_id != candidate_run:
+        raise PermissionError("Registered model actual run_id mismatch")
+
+    # MLflow 3's logged-model record connects models:/m-id to its source run.
+    # An absent/unsupported lookup blocks release instead of trusting tags.
+    logged = client.get_logged_model(logged_id)
+    if getattr(logged, "model_id", None) != logged_id:
+        raise PermissionError("Logged model identity mismatch")
+    if getattr(logged, "source_run_id", None) != candidate_run:
+        raise PermissionError("Logged model source_run_id mismatch")
+
+
 def verify_handoff(gate_run_id, registered_model_uri, image_digest, client=None):
     """Fetch the evaluation JSON from the *specified hosted MLflow run*.
 
@@ -129,6 +162,9 @@ def verify_handoff(gate_run_id, registered_model_uri, image_digest, client=None)
 
     name, version = match.groups()
     registered = client.get_model_version(name, version)
+    _verify_registered_model_source(
+        client, registered, name, version, candidate_uri, candidate_run
+    )
     tags = registered.tags
     _same_tags(tags, {
         "approval_status": "approved_for_course_demo",

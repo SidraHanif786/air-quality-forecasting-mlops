@@ -57,6 +57,11 @@ class HostedClient:
             "reviewed_by": "reviewer-example", "reviewed_at": "2026-12-03T12:00:00Z",
             "test_evaluation_run": TEST,
         }
+        self.model_version = SimpleNamespace(
+            name="air-quality-review-example", version="2", source=SOURCE,
+            model_id="m-example", run_id=TRAIN, tags=self.model_tags,
+        )
+        self.logged_model = SimpleNamespace(model_id="m-example", source_run_id=TRAIN)
         self.downloads = []
 
     def get_run(self, run_id):
@@ -64,7 +69,11 @@ class HostedClient:
 
     def get_model_version(self, name, version):
         assert (name, version) == ("air-quality-review-example", "2")
-        return SimpleNamespace(tags=self.model_tags)
+        return self.model_version
+
+    def get_logged_model(self, model_id):
+        assert model_id == "m-example"
+        return self.logged_model
 
     def download_artifacts(self, run_id, path, dst_path):
         self.downloads.append((run_id, path))
@@ -147,3 +156,67 @@ def test_reject_changed_test_model(context):
 def test_reject_wrong_image_digest(context):
     with pytest.raises(ValueError, match="sha256"):
         release.verify_handoff(GATE, MODEL, "latest", client=context)
+
+
+def test_reject_actual_registered_source_mismatch_even_when_tags_pass(context):
+    # Tags can be copied onto the wrong model; actual ModelVersion.source must agree.
+    context.model_version.source = "models:/m-other"
+    with pytest.raises(PermissionError, match="actual source"):
+        check(context)
+
+
+def test_reject_missing_registered_source(context):
+    context.model_version.source = None
+    with pytest.raises(PermissionError, match="actual source"):
+        check(context)
+
+
+def test_reject_registered_model_name_mismatch(context):
+    context.model_version.name = "different-model-name"
+    with pytest.raises(PermissionError, match="name/version"):
+        check(context)
+
+
+def test_reject_registered_model_version_mismatch(context):
+    context.model_version.version = "3"
+    with pytest.raises(PermissionError, match="name/version"):
+        check(context)
+
+
+def test_reject_registered_model_id_mismatch(context):
+    context.model_version.model_id = "m-wrong"
+    with pytest.raises(PermissionError, match="model_id"):
+        check(context)
+
+
+def test_reject_registered_model_run_id_mismatch(context):
+    context.model_version.run_id = "0" * 32
+    with pytest.raises(PermissionError, match="actual run_id"):
+        check(context)
+
+
+def test_reject_logged_model_id_mismatch(context):
+    context.logged_model.model_id = "m-wrong"
+    with pytest.raises(PermissionError, match="Logged model identity"):
+        check(context)
+
+
+def test_reject_logged_model_source_run_mismatch_even_when_tags_pass(context):
+    context.logged_model.source_run_id = "0" * 32
+    with pytest.raises(PermissionError, match="source_run_id"):
+        check(context)
+
+
+def test_reject_missing_logged_model_source_run(context):
+    context.logged_model.source_run_id = None
+    with pytest.raises(PermissionError, match="source_run_id"):
+        check(context)
+
+
+def test_reject_non_logged_model_candidate_uri(context):
+    context.gate["selected_candidate"]["model_uri"] = "runs:/" + TRAIN + "/model"
+    context.gate["decisions"][0]["model_uri"] = context.gate["selected_candidate"]["model_uri"]
+    # Even a forged source tag cannot bypass the logged-model identity contract.
+    context.model_tags["source_model_uri"] = context.gate["selected_candidate"]["model_uri"]
+    with pytest.raises(PermissionError, match="logged model"):
+        check(context)
