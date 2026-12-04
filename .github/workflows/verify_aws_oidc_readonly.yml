@@ -37,7 +37,6 @@ jobs:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           role-session-name: student2-oidc-readonly-verify
           aws-region: ${{ env.AWS_REGION }}
-          allowed-account-ids: '630237644660'
           role-duration-seconds: 900
 
       - name: Check AWS identity and expected account (read-only STS)
