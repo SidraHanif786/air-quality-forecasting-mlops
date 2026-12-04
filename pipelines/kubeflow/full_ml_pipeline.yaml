@@ -1,0 +1,379 @@
+# PIPELINE DEFINITION
+# Name: student2-real-ml-training-validation
+# Inputs:
+#    data_revision: str
+#    image_digest: str
+#    mlflow_secret_name: str [Default: 'student2-mlflow-auth']
+#    pipeline_run_id: str
+#    pvc_name: str [Default: 'student2-mlops-workspace']
+#    station: str [Default: 'Aotizhongxin']
+components:
+  comp-evaluate-step:
+    executorLabel: exec-evaluate-step
+    inputDefinitions:
+      artifacts:
+        trained:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        pointer:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-prepare-step:
+    executorLabel: exec-prepare-step
+    inputDefinitions:
+      parameters:
+        data_revision:
+          parameterType: STRING
+        external_trace_id:
+          parameterType: STRING
+        image_digest:
+          parameterType: STRING
+        station:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        pointer:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-review-handoff-step:
+    executorLabel: exec-review-handoff-step
+    inputDefinitions:
+      artifacts:
+        gated:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        pointer:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-train-step:
+    executorLabel: exec-train-step
+    inputDefinitions:
+      artifacts:
+        prepared:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+        verified_feast:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        pointer:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-verify-feast-step:
+    executorLabel: exec-verify-feast-step
+    inputDefinitions:
+      artifacts:
+        prepared:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        pointer:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+deploymentSpec:
+  executors:
+    exec-evaluate-step:
+      container:
+        args:
+        - evaluate
+        - --source
+        - '{{$.inputs.artifacts[''trained''].path}}'
+        - --out
+        - '{{$.outputs.artifacts[''pointer''].path}}'
+        command:
+        - python
+        - -m
+        - pipelines.kubeflow.run_stage
+        env:
+        - name: GIT_CONFIG_COUNT
+          value: '1'
+        - name: GIT_CONFIG_KEY_0
+          value: safe.directory
+        - name: GIT_CONFIG_VALUE_0
+          value: /workspace/mlops
+        - name: MLFLOW_TRACKING_URI
+          value: https://dagshub.com/mohdabdullahnazir/air-quality-forecasting-mlops.mlflow
+        image: air-quality-kfp:student2-dev
+    exec-prepare-step:
+      container:
+        args:
+        - prepare
+        - --external-trace-id
+        - '{{$.inputs.parameters[''external_trace_id'']}}'
+        - --data-revision
+        - '{{$.inputs.parameters[''data_revision'']}}'
+        - --station
+        - '{{$.inputs.parameters[''station'']}}'
+        - --image-digest
+        - '{{$.inputs.parameters[''image_digest'']}}'
+        - --out
+        - '{{$.outputs.artifacts[''pointer''].path}}'
+        command:
+        - python
+        - -m
+        - pipelines.kubeflow.run_stage
+        env:
+        - name: GIT_CONFIG_COUNT
+          value: '1'
+        - name: GIT_CONFIG_KEY_0
+          value: safe.directory
+        - name: GIT_CONFIG_VALUE_0
+          value: /workspace/mlops
+        image: air-quality-kfp:student2-dev
+    exec-review-handoff-step:
+      container:
+        args:
+        - review_handoff
+        - --source
+        - '{{$.inputs.artifacts[''gated''].path}}'
+        - --out
+        - '{{$.outputs.artifacts[''pointer''].path}}'
+        command:
+        - python
+        - -m
+        - pipelines.kubeflow.run_stage
+        env:
+        - name: GIT_CONFIG_COUNT
+          value: '1'
+        - name: GIT_CONFIG_KEY_0
+          value: safe.directory
+        - name: GIT_CONFIG_VALUE_0
+          value: /workspace/mlops
+        image: air-quality-kfp:student2-dev
+    exec-train-step:
+      container:
+        args:
+        - train
+        - --source
+        - '{{$.inputs.artifacts[''prepared''].path}}'
+        - --second
+        - '{{$.inputs.artifacts[''verified_feast''].path}}'
+        - --out
+        - '{{$.outputs.artifacts[''pointer''].path}}'
+        command:
+        - python
+        - -m
+        - pipelines.kubeflow.run_stage
+        env:
+        - name: GIT_CONFIG_COUNT
+          value: '1'
+        - name: GIT_CONFIG_KEY_0
+          value: safe.directory
+        - name: GIT_CONFIG_VALUE_0
+          value: /workspace/mlops
+        - name: MLFLOW_TRACKING_URI
+          value: https://dagshub.com/mohdabdullahnazir/air-quality-forecasting-mlops.mlflow
+        image: air-quality-kfp:student2-dev
+    exec-verify-feast-step:
+      container:
+        args:
+        - feast
+        - --source
+        - '{{$.inputs.artifacts[''prepared''].path}}'
+        - --out
+        - '{{$.outputs.artifacts[''pointer''].path}}'
+        command:
+        - python
+        - -m
+        - pipelines.kubeflow.run_stage
+        env:
+        - name: GIT_CONFIG_COUNT
+          value: '1'
+        - name: GIT_CONFIG_KEY_0
+          value: safe.directory
+        - name: GIT_CONFIG_VALUE_0
+          value: /workspace/mlops
+        image: air-quality-kfp:student2-dev
+pipelineInfo:
+  name: student2-real-ml-training-validation
+root:
+  dag:
+    tasks:
+      evaluate-step:
+        cachingOptions: {}
+        componentRef:
+          name: comp-evaluate-step
+        dependentTasks:
+        - train-step
+        inputs:
+          artifacts:
+            trained:
+              taskOutputArtifact:
+                outputArtifactKey: pointer
+                producerTask: train-step
+        taskInfo:
+          name: evaluate-step
+      prepare-step:
+        cachingOptions: {}
+        componentRef:
+          name: comp-prepare-step
+        inputs:
+          parameters:
+            data_revision:
+              componentInputParameter: data_revision
+            external_trace_id:
+              componentInputParameter: pipeline_run_id
+            image_digest:
+              componentInputParameter: image_digest
+            station:
+              componentInputParameter: station
+        taskInfo:
+          name: prepare-step
+      review-handoff-step:
+        cachingOptions: {}
+        componentRef:
+          name: comp-review-handoff-step
+        dependentTasks:
+        - evaluate-step
+        inputs:
+          artifacts:
+            gated:
+              taskOutputArtifact:
+                outputArtifactKey: pointer
+                producerTask: evaluate-step
+        taskInfo:
+          name: review-handoff-step
+      train-step:
+        cachingOptions: {}
+        componentRef:
+          name: comp-train-step
+        dependentTasks:
+        - prepare-step
+        - verify-feast-step
+        inputs:
+          artifacts:
+            prepared:
+              taskOutputArtifact:
+                outputArtifactKey: pointer
+                producerTask: prepare-step
+            verified_feast:
+              taskOutputArtifact:
+                outputArtifactKey: pointer
+                producerTask: verify-feast-step
+        taskInfo:
+          name: train-step
+      verify-feast-step:
+        cachingOptions: {}
+        componentRef:
+          name: comp-verify-feast-step
+        dependentTasks:
+        - prepare-step
+        inputs:
+          artifacts:
+            prepared:
+              taskOutputArtifact:
+                outputArtifactKey: pointer
+                producerTask: prepare-step
+        taskInfo:
+          name: verify-feast-step
+  inputDefinitions:
+    parameters:
+      data_revision:
+        parameterType: STRING
+      image_digest:
+        parameterType: STRING
+      mlflow_secret_name:
+        defaultValue: student2-mlflow-auth
+        isOptional: true
+        parameterType: STRING
+      pipeline_run_id:
+        parameterType: STRING
+      pvc_name:
+        defaultValue: student2-mlops-workspace
+        isOptional: true
+        parameterType: STRING
+      station:
+        defaultValue: Aotizhongxin
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2
+---
+platforms:
+  kubernetes:
+    deploymentSpec:
+      executors:
+        exec-evaluate-step:
+          pvcMount:
+          - componentInputParameter: pvc_name
+            mountPath: /workspace/mlops
+            pvcNameParameter:
+              componentInputParameter: pvc_name
+          secretAsEnv:
+          - keyToEnv:
+            - envVar: MLFLOW_TRACKING_USERNAME
+              secretKey: username
+            - envVar: MLFLOW_TRACKING_PASSWORD
+              secretKey: password
+            optional: false
+            secretNameParameter:
+              componentInputParameter: mlflow_secret_name
+          securityContext:
+            runAsGroup: '10001'
+            runAsNonRoot: true
+            runAsUser: '10001'
+        exec-prepare-step:
+          pvcMount:
+          - componentInputParameter: pvc_name
+            mountPath: /workspace/mlops
+            pvcNameParameter:
+              componentInputParameter: pvc_name
+          securityContext:
+            runAsGroup: '10001'
+            runAsNonRoot: true
+            runAsUser: '10001'
+        exec-review-handoff-step:
+          pvcMount:
+          - componentInputParameter: pvc_name
+            mountPath: /workspace/mlops
+            pvcNameParameter:
+              componentInputParameter: pvc_name
+          securityContext:
+            runAsGroup: '10001'
+            runAsNonRoot: true
+            runAsUser: '10001'
+        exec-train-step:
+          pvcMount:
+          - componentInputParameter: pvc_name
+            mountPath: /workspace/mlops
+            pvcNameParameter:
+              componentInputParameter: pvc_name
+          secretAsEnv:
+          - keyToEnv:
+            - envVar: MLFLOW_TRACKING_USERNAME
+              secretKey: username
+            - envVar: MLFLOW_TRACKING_PASSWORD
+              secretKey: password
+            optional: false
+            secretNameParameter:
+              componentInputParameter: mlflow_secret_name
+          securityContext:
+            runAsGroup: '10001'
+            runAsNonRoot: true
+            runAsUser: '10001'
+        exec-verify-feast-step:
+          pvcMount:
+          - componentInputParameter: pvc_name
+            mountPath: /workspace/mlops
+            pvcNameParameter:
+              componentInputParameter: pvc_name
+          securityContext:
+            runAsGroup: '10001'
+            runAsNonRoot: true
+            runAsUser: '10001'
