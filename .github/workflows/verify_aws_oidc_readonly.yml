@@ -1,0 +1,63 @@
+name: Student 2 - Read-only AWS OIDC and ECR check
+
+# Review, merge to main, then run manually only. No deploy, build, push, or writes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Needed only to request GitHub's short-lived OIDC token.
+
+jobs:
+  verify-aws-oidc:
+    name: Read-only STS identity and ECR repository verification
+    # Production credentials are never exposed to an unreviewed branch workflow.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+
+    steps:
+      - name: Verify expected non-secret environment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${AWS_REGION:-}" = 'ap-southeast-2'
+          test "${AWS_ROLE_ARN:-}" = 'arn:aws:iam::630237644660:role/github-air-quality-deploy'
+          test "${ECR_REPOSITORY:-}" = 'air-quality-mlops-api'
+
+      - name: Assume repository-scoped AWS role using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502 # v4.0.2
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          role-session-name: student2-oidc-readonly-verify
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: '630237644660'
+          role-duration-seconds: 900
+
+      - name: Check AWS identity and expected account (read-only STS)
+        shell: bash
+        run: |
+          set -euo pipefail
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          if [[ "$account_id" != '630237644660' ]]; then
+            echo 'FAIL: AWS account does not match the expected account.'
+            exit 1
+          fi
+          echo "PASS: AWS STS identity belongs to expected account $account_id."
+
+      - name: Describe the existing ECR repository (read-only ECR)
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws ecr describe-repositories \
+            --region "$AWS_REGION" \
+            --repository-names "$ECR_REPOSITORY" \
+            --query 'repositories[].{Repository:repositoryName,Account:registryId,URI:repositoryUri}' \
+            --output json
+          echo 'PASS: Existing ECR repository is accessible with read-only describe permission.'
