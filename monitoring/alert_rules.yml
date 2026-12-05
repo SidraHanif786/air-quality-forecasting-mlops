@@ -1,0 +1,31 @@
+groups:
+  - name: operational_alerts
+    rules:
+      - alert: ServiceReadinessDown
+        expr: service_ready_status == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Air Quality API Readiness Failed"
+          description: "service_ready_status has been 0 for 30s."
+
+      - alert: HighAPIErrorCount
+        expr: increase(api_errors_total[2m]) >= 3
+        for: 5s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated API Error Rate"
+          description: "At least 3 API error responses recorded in 2 minutes."
+
+  - name: educational_pollution_alerts
+    rules:
+      - alert: PM25EducationalThresholdExceeded
+        expr: increase(pm25_threshold_exceeded_total[5m]) >= 1
+        for: 5s
+        labels:
+          severity: info
+        annotations:
+          summary: "Educational PM2.5 Threshold Exceeded"
+          description: "Predicted 1-hour PM2.5 exceeded educational threshold (not an official AQI advisory)."

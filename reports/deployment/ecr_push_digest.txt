@@ -1,0 +1,120 @@
+The push refers to repository [630237644660.dkr.ecr.ap-southeast-2.amazonaws.com/air-quality-api]
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+40748add9f4f: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Layer already exists
+03bf319e97a9: Waiting
+59ea82bf85b1: Waiting
+03bf319e97a9: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+ac4f3e55c849: Waiting
+44136fa355b3: Waiting
+03bf319e97a9: Waiting
+59ea82bf85b1: Waiting
+88e75e0ea83e: Waiting
+b5cdabf198ba: Waiting
+72c5c554e60c: Waiting
+59ea82bf85b1: Waiting
+ac4f3e55c849: Layer already exists
+44136fa355b3: Already exists
+7cb68d39cd28: Waiting
+03bf319e97a9: Layer already exists
+88e75e0ea83e: Waiting
+b5cdabf198ba: Waiting
+72c5c554e60c: Waiting
+59ea82bf85b1: Waiting
+7cb68d39cd28: Waiting
+7cb68d39cd28: Waiting
+88e75e0ea83e: Waiting
+b5cdabf198ba: Waiting
+72c5c554e60c: Waiting
+59ea82bf85b1: Waiting
+59ea82bf85b1: Already exists
+5dc9bb195ee5: Waiting
+d04d4d7aabf4: Waiting
+d6711d6a813f: Waiting
+7cb68d39cd28: Layer already exists
+68f7cc2e03ac: Waiting
+88e75e0ea83e: Layer already exists
+b5cdabf198ba: Layer already exists
+72c5c554e60c: Layer already exists
+a05e13084f61: Waiting
+5dc9bb195ee5: Waiting
+d04d4d7aabf4: Waiting
+d6711d6a813f: Waiting
+68f7cc2e03ac: Waiting
+a05e13084f61: Waiting
+68f7cc2e03ac: Waiting
+a05e13084f61: Waiting
+5dc9bb195ee5: Waiting
+d04d4d7aabf4: Waiting
+d6711d6a813f: Waiting
+a49e1b5da136: Waiting
+68f7cc2e03ac: Layer already exists
+a05e13084f61: Layer already exists
+6750e0ab88f1: Waiting
+5dc9bb195ee5: Layer already exists
+d04d4d7aabf4: Layer already exists
+d6711d6a813f: Layer already exists
+6750e0ab88f1: Waiting
+a49e1b5da136: Waiting
+6750e0ab88f1: Layer already exists
+a49e1b5da136: Layer already exists
+v1.0.0: digest: sha256:c55d02099513d32c50d667d1df96a3b82d46e6ee6ed3220c6571dd388cc6e187 size: 856

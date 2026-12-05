@@ -1,0 +1,10 @@
+{
+  "station_id": "Aotizhongxin",
+  "model_version": "air-quality-pm25-aotizhongxin/1",
+  "dataset_drift_detected": false,
+  "share_of_drifted_columns": 0.3158,
+  "threshold": 0.35,
+  "dedup_event_id": "2103a94c704edfa7",
+  "retraining_event_emitted": false,
+  "note": "Drift triggers investigation/retraining only; never auto-promotes to production."
+}

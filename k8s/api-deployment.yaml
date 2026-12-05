@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: air-quality-api
+  namespace: air-quality
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: air-quality-api
+  template:
+    metadata:
+      labels:
+        app: air-quality-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: api
+          image: air-quality-api:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVING_MODE
+              value: "historical_replay"
+            - name: PM25_ALERT_THRESHOLD
+              value: "75.0"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          startupProbe:
+            httpGet: { path: /health, port: 8000 }
+            failureThreshold: 12
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: { path: /ready, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - name: feature-data
+              mountPath: /app/data/processed
+              readOnly: true
+            - name: pod-tmp
+              mountPath: /tmp
+      volumes:
+        - name: feature-data
+          hostPath:
+            path: /mnt/feature-data
+            type: Directory
+        - name: pod-tmp
+          emptyDir: {}
