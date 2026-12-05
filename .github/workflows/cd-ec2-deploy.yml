@@ -1,0 +1,70 @@
+mkdir -p .github/workflows
+cat << 'EOF' > .github/workflows/cd-ec2-deploy.yml
+name: CD - Test, Trivy Scan, ECR Push & EC2 Deploy / Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_tag:
+        description: "Leave empty to deploy current commit, or enter previous immutable tag (e.g. v1.0.0) to rollback"
+        required: false
+        default: ""
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run API Quality Gates
+        run: |
+          pip install -r requirements.txt flask gunicorn prometheus-client pytest
+          PYTHONPATH=. pytest tests/test_api.py -v
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push Immutable Image (skipped on rollback)
+        if: ${{ github.event.inputs.rollback_tag == '' }}
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker build -f docker/Dockerfile.api -t $ECR_REGISTRY/air-quality-api:${{ github.sha }} .
+          docker push $ECR_REGISTRY/air-quality-api:${{ github.sha }}
+
+      - name: Trivy Container Vulnerability Scan
+        if: ${{ github.event.inputs.rollback_tag == '' }}
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "${{ steps.login-ecr.outputs.registry }}/air-quality-api:${{ github.sha }}"
+          format: "table"
+          exit-code: "0"
+          severity: "CRITICAL,HIGH"
+
+      - name: Deploy or Rollback on EC2 via SSM
+        env:
+          TARGET_TAG: ${{ github.event.inputs.rollback_tag || github.sha }}
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          aws ssm send-command \
+            --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
+            --document-name "AWS-RunShellScript" \
+            --parameters "commands=[
+              \"aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | sudo docker login --username AWS --password-stdin $ECR_REGISTRY\",
+              \"sudo docker pull $ECR_REGISTRY/air-quality-api:$TARGET_TAG\",
+              \"sudo docker stop air-quality-api-prod || true\",
+              \"sudo docker rm air-quality-api-prod || true\",
+              \"sudo docker run -d --name air-quality-api-prod --restart unless-stopped -p 127.0.0.1:8000:8000 -v /home/ubuntu/app-data/processed:/app/data/processed:ro -e MODEL_VERSION=$TARGET_TAG -e API_AUTH_TOKEN=${{ secrets.API_AUTH_TOKEN }} --log-driver=awslogs --log-opt awslogs-region=${{ secrets.AWS_REGION }} --log-opt awslogs-group=/air-quality/api --log-opt awslogs-stream=ec2-prod $ECR_REGISTRY/air-quality-api:$TARGET_TAG\"
+            ]"
+EOF
+python3 -c "import yaml; yaml.safe_load(open('.github/workflows/cd-ec2-deploy.yml')); print('YAML OK')"
