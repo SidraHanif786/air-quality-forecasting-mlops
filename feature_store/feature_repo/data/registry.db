@@ -1,0 +1,96 @@
+
+@
+"
+__dummy"
+__dummy_idJair_quality
+ßÙ·Ø¨ÓísßÙ·Ø¨Óís
+n
+P
+station*Air-quality monitoring station identifier."
+station_idJair_quality
+ßÙ·Ø ”õsßÙ·Ø ”õs1"$2b2df7ef-17a1-45d7-b9f6-77cf264a0466*ßÙ·Ø §Ât2Û
+¼
+air_quality_hourlyair_qualitystation"
+pm25_current"
+TEMP"
+PRES"
+DEWP"
+RAIN"
+WSPM"
+pm25_lag_1h"
+pm25_lag_3h"
+pm25_lag_6h"
+pm25_lag_24h"
+pm25_mean_3h"
+pm25_mean_6h"
+pm25_mean_24h"
+hour_sin"
+hour_cos"
+weekday_sin"
+weekday_cos"
+	month_sin"
+	month_cos*
+ownerstudent1*
+stationAotizhongxin*
+forecast_horizon1_hour2ˆ:‹event_timestampZVT/home/sid/mlops/air-quality-forecasting-mlops/data/processed/hourly_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢air_quality_hourly_sourceº0Historical hourly features from the UCI dataset.’ßÙ·ØàÆ¯b"ßÙ·Ø€·ßs@b
+
+station_id’latest
+ßÙ·ØÐïûsßÙ·ØÐïûs:Û
+¼
+pm25_forecasting_v1air_quality—
+air_quality_hourly
+pm25_current
+TEMP
+PRES
+DEWP
+RAIN
+WSPM
+pm25_lag_1h
+pm25_lag_3h
+pm25_lag_6h
+pm25_lag_24h
+pm25_mean_3h
+pm25_mean_6h
+pm25_mean_24h
+hour_sin
+hour_cos
+weekday_sin
+weekday_cos
+	month_sin
+	month_cosB×event_timestampZVT/home/sid/mlops/air-quality-forecasting-mlops/data/processed/hourly_features.parquet¢air_quality_hourly_sourceº0Historical hourly features from the UCI dataset.’ßÙ·ØàÆ¯b"ßÙ·Ø€·ßsZfeatureView
+ßÙ·Ø¨Ÿ¨tßÙ·Ø¨Ÿ¨tR²
+¯
+,feast.infra.online_stores.sqlite.SqliteTable"
+]/home/sid/mlops/air-quality-forecasting-mlops/feature_store/feature_repo/data/online_store.dbair_quality_air_quality_hourlyb™event_timestampZVT/home/sid/mlops/air-quality-forecasting-mlops/data/processed/hourly_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢air_quality_hourly_sourceªair_qualityº0Historical hourly features from the UCI dataset.’ßÙ·ØàÆ¯b"ßÙ·Ø€·ßsŠN
+0
+air_quality!One-hour-ahead PM2.5 forecasting.
+ßÙ·Ø€– bßÙ·Ø€– b’Ã
+À
+air_quality_hourlyair_quality"feature_view*Û
+¼
+air_quality_hourlyair_qualitystation"
+pm25_current"
+TEMP"
+PRES"
+DEWP"
+RAIN"
+WSPM"
+pm25_lag_1h"
+pm25_lag_3h"
+pm25_lag_6h"
+pm25_lag_24h"
+pm25_mean_3h"
+pm25_mean_6h"
+pm25_mean_24h"
+hour_sin"
+hour_cos"
+weekday_sin"
+weekday_cos"
+	month_sin"
+	month_cos*
+ownerstudent1*
+stationAotizhongxin*
+forecast_horizon1_hour2ˆ:‹event_timestampZVT/home/sid/mlops/air-quality-forecasting-mlops/data/processed/hourly_features.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢air_quality_hourly_sourceº0Historical hourly features from the UCI dataset.’ßÙ·ØàÆ¯b"ßÙ·Ø€·ßs@b
+
+station_id’latest
+ßÙ·ØÐïûsßÙ·ØÐïûs2ßÙ·ØÈÊ¤tB$b4c35cba-6c59-4b78-a742-9db772222ef7
