@@ -27,7 +27,7 @@ def test_health_and_ready(client):
 
 def test_model_info_metadata(client):
     res = client.get("/model-info")
-    assert res.status_code == 200
+    assert res.status_code == 200, res.get_json()
     body = res.get_json()
     assert body["model_name"] == "air-quality-pm25-aotizhongxin"
     assert body["feature_count"] == 19
@@ -44,7 +44,7 @@ def test_historical_replay_matches_example(client, example_data):
         "station_id": "Aotizhongxin",
         "forecast_origin": origin,
     })
-    assert res.status_code == 200
+    assert res.status_code == 200, res.get_json()
     body = res.get_json()
     assert body["mode"] == "historical_replay"
     assert body["units"] == "micrograms/m3"
