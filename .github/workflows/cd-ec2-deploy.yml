@@ -64,5 +64,3 @@ jobs:
               \"sudo docker rm air-quality-api-prod || true\",
               \"sudo docker run -d --name air-quality-api-prod --restart unless-stopped -p 127.0.0.1:8000:8000 -v /home/ubuntu/app-data/processed:/app/data/processed:ro -e MODEL_VERSION=$TARGET_TAG -e API_AUTH_TOKEN=${{ secrets.API_AUTH_TOKEN }} --log-driver=awslogs --log-opt awslogs-region=${{ secrets.AWS_REGION }} --log-opt awslogs-group=/air-quality/api --log-opt awslogs-stream=ec2-prod $ECR_REGISTRY/air-quality-api:$TARGET_TAG\"
             ]"
-EOF
-python3 -c "import yaml; yaml.safe_load(open('.github/workflows/cd-ec2-deploy.yml')); print('YAML OK')"
