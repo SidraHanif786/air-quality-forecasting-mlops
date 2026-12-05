@@ -1,0 +1,49 @@
+artifact_path: mlflow-artifacts:/bc87bbbb345a4857a0fd4c59a99e2bd2/models/m-6b15549cc70d409c92ea7850b7577a71/artifacts
+flavors:
+  python_function:
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.11.17
+  sklearn:
+    code: code
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-6b15549cc70d409c92ea7850b7577a71
+model_size_bytes: 19676177
+model_uuid: m-6b15549cc70d409c92ea7850b7577a71
+prompts: null
+run_id: 8bb90ba8cf9c489986f5bd49813fd8fd
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "PM2.5", "required": true}, {"type": "double",
+    "name": "TEMP", "required": true}, {"type": "double", "name": "PRES", "required":
+    true}, {"type": "double", "name": "DEWP", "required": true}, {"type": "double",
+    "name": "RAIN", "required": true}, {"type": "double", "name": "WSPM", "required":
+    true}, {"type": "double", "name": "pm25_lag_1h", "required": true}, {"type": "double",
+    "name": "pm25_lag_3h", "required": true}, {"type": "double", "name": "pm25_lag_6h",
+    "required": true}, {"type": "double", "name": "pm25_lag_24h", "required": true},
+    {"type": "double", "name": "pm25_mean_3h", "required": true}, {"type": "double",
+    "name": "pm25_mean_6h", "required": true}, {"type": "double", "name": "pm25_mean_24h",
+    "required": true}, {"type": "double", "name": "hour_sin", "required": true}, {"type":
+    "double", "name": "hour_cos", "required": true}, {"type": "double", "name": "weekday_sin",
+    "required": true}, {"type": "double", "name": "weekday_cos", "required": true},
+    {"type": "double", "name": "month_sin", "required": true}, {"type": "double",
+    "name": "month_cos", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-11-11 00:39:57.339381'
