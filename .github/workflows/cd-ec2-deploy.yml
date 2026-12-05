@@ -1,5 +1,3 @@
-mkdir -p .github/workflows
-cat << 'EOF' > .github/workflows/cd-ec2-deploy.yml
 name: CD - Test, Trivy Scan, ECR Push & EC2 Deploy / Rollback
 
 on:
