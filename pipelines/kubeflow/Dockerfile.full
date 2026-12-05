@@ -1,0 +1,8 @@
+# Build from the repository root. No tokens, datasets, or models are baked in.
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/mlops-requirements.txt
+RUN python -m pip install --no-cache-dir -r /tmp/mlops-requirements.txt
+ENV PYTHONPATH=/workspace/mlops
+WORKDIR /workspace/mlops

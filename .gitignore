@@ -27,3 +27,20 @@ __pycache__/
 artifacts/
 .venv-bento/
 reports/monitoring/*.jsonl
+# Ignore automatically generated pipeline runs
+/reports/automation/runs//pipelines/airflow/logs/
+/pipelines/airflow/config/
+/pipelines/airflow/plugins/
+/pipelines/airflow/.env
+# Local Feast registry and online-store files
+/feature_store/feature_repo/data/
+artifacts/
+.venv-bento/
+reports/monitoring/*.jsonl
+
+# Ignore automatically generated pipeline runs
+/reports/automation/runs/
+/pipelines/airflow/logs/
+/pipelines/airflow/config/
+/pipelines/airflow/plugins/
+/pipelines/airflow/.env
